@@ -28,7 +28,7 @@ import { setCachedSlugType } from "./SlugResolver";
 ══════════════════════════════════════════ */
 
 const WP_API_BASE = "https://cms.kolacommunications.com/wp-json/wp/v2";
-const PER_PAGE = 6;
+const PER_PAGE = 8;
 
 /* ══════════════════════════════════════════
    TYPES
@@ -278,7 +278,11 @@ const useProjects = (
       !tagSlug
     ) {
       return {
-        projects: (window as any).__INITIAL_DATA__.projects.projects,
+        projects: ((window as any).__INITIAL_DATA__.projects.projects as NormalizedProject[]).map((p) => ({
+          ...p,
+          categories: Array.isArray(p.categories) ? p.categories : [],
+          tags: Array.isArray(p.tags) ? p.tags.filter((t) => t && typeof t === "object") : [],
+        })),
         loading: false,
         totalPages: (window as any).__INITIAL_DATA__.projects.totalPages,
         totalItems: (window as any).__INITIAL_DATA__.projects.totalItems,
@@ -392,36 +396,6 @@ const GlitchOverlay = memo(() => (
 ));
 
 /* ══════════════════════════════════════════
-   PROJECT CARD ROW
-══════════════════════════════════════════ */
-
-interface ProjectCardRowProps {
-  pair: NormalizedProject[];
-  rowIndex: number;
-  onCategoryClick: (slug: string) => void;
-  onTagClick: (slug: string) => void;
-}
-
-const ProjectCardRow = memo(({ pair, rowIndex, onCategoryClick, onTagClick }: ProjectCardRowProps) => {
-  return (
-    <div
-      className="grid grid-cols-2 gap-3 sm:gap-4 items-stretch"
-      style={{ gridTemplateRows: "auto" }}
-    >
-      {pair.map((project, i) => (
-        <ProjectCardSubgrid
-          key={project.slug}
-          project={project}
-          index={rowIndex * 2 + i}
-          onCategoryClick={onCategoryClick}
-          onTagClick={onTagClick}
-        />
-      ))}
-    </div>
-  );
-});
-
-/* ══════════════════════════════════════════
    PROJECT CARD SUBGRID
 ══════════════════════════════════════════ */
 
@@ -455,14 +429,14 @@ const ProjectCardSubgrid = memo(({ project, index, onCategoryClick, onTagClick }
           {/* TITLE */}
           <Link
             to={`/${project.slug}`}
-            className="text-[13px] sm:text-[15px] text-black font-medium leading-snug block hover:text-black/70 transition-colors line-clamp-1 sm:line-clamp-none"
+            className="text-[13px] sm:text-[15px] text-black font-medium leading-snug block hover:text-black/70 transition-colors truncate"
           >
             {project.title}
           </Link>
 
           {/* CATEGORY BADGES */}
           {project.categories.length > 0 && (
-            <div className="flex gap-1 sm:gap-1.5 mt-1 sm:mt-2 flex-wrap">
+            <div className="no-scrollbar flex flex-nowrap gap-1 sm:gap-1.5 mt-1 sm:mt-2 overflow-x-auto">
               {project.categories.map((cat) => (
                 <button
                   key={`${cat.taxonomy || "cat"}-${cat.slug}`}
@@ -472,7 +446,7 @@ const ProjectCardSubgrid = memo(({ project, index, onCategoryClick, onTagClick }
                     e.stopPropagation();
                     onCategoryClick(cat.slug);
                   }}
-                  className="text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-0.5 text-black/50 border border-black/10 whitespace-nowrap leading-snug hover:border-black/30 hover:text-black transition-colors duration-150 rounded-xl cursor-pointer truncate max-w-full sm:max-w-none"
+                  className="text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-0.5 text-black/50 border border-black/10 whitespace-nowrap leading-snug hover:border-black/30 hover:text-black transition-colors duration-150 rounded-xl cursor-pointer shrink-0"
                 >
                   {cat.name}
                 </button>
@@ -510,7 +484,7 @@ const ProjectCardSubgrid = memo(({ project, index, onCategoryClick, onTagClick }
         style={{ textDecoration: "none" }}
         className="mt-auto block flex-1"
       >
-        <div className="relative w-full h-[140px] sm:h-[180px] md:h-[220px] overflow-hidden">
+        <div className="relative w-full aspect-[3/2] overflow-hidden">
           <motion.img
             src={project.img}
             alt={project.title}
@@ -558,7 +532,7 @@ const SkeletonCard = memo(({ index }: { index: number }) => (
         ))}
       </div>
     </div>
-    <div className="h-[140px] sm:h-[180px] md:h-[220px] bg-black/[0.04] animate-pulse" />
+    <div className="aspect-[3/2] bg-black/[0.04] animate-pulse" />
   </motion.div>
 ));
 
@@ -1019,12 +993,6 @@ const ProjectDisplay = () => {
 
   const gridKey = `${activeCategorySlug ?? ""}-${activeTagSlug ?? ""}-${page}`;
 
-  // Chunk projects into pairs for row-level subgrid alignment
-  const projectRows = Array.from(
-    { length: Math.ceil(projects.length / 2) },
-    (_, i) => projects.slice(i * 2, i * 2 + 2)
-  );
-
   return (
     <div className="min-h-screen bg-white">
       <Helmet>
@@ -1033,10 +1001,10 @@ const ProjectDisplay = () => {
         <meta name="keywords" content="Kola Communications Portfolio, Kola Communications Projects, Kola Communications Case Studies, Website Portfolio Mumbai, WordPress Website Portfolio India, Shopify Store Portfolio India, Custom Coded Website Portfolio, Digital Marketing Portfolio Mumbai, Web Design Portfolio India, SEO Portfolio India, AEO Projects India, Lead Generation Portfolio India, Website Development Portfolio India, Kola Client Projects, Website Projects India, Kola Communications Work, Web Agency Portfolio Mumbai, E-commerce Website Portfolio India, WordPress Projects India, Shopify Projects India, Custom Website Projects India, Digital Agency Portfolio India, Kola Communications Clients, Brand Website Portfolio India, Website Design Case Studies India" />
         <meta property="og:title" content="Our Work | Kola Communications Project Portfolio" />
         <meta property="og:description" content="Kola Communications portfolio — 100+ WordPress, Shopify and custom coded websites for brands in India, UK, USA, UAE and Australia. Plus SEO, AEO and lead gen." />
-        <meta property="og:url" content="https://www.kolacommunications.com/projects" />
-        <meta property="og:image" content="https://www.kolacommunications.com/og-image.jpg" />
+        <meta property="og:url" content="https://kolacommunications.com/projects" />
+        <meta property="og:image" content="https://kolacommunications.com/KolaFavicon.jpg" />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://www.kolacommunications.com/projects" />
+        <link rel="canonical" href="https://kolacommunications.com/projects" />
       </Helmet>
       <CustomCursor />
       <div className="relative overflow-hidden">
@@ -1162,15 +1130,17 @@ const ProjectDisplay = () => {
                     />
                   </div>
                 ) : (
-                  projectRows.map((pair, rowIdx) => (
-                    <ProjectCardRow
-                      key={rowIdx}
-                      pair={pair}
-                      rowIndex={rowIdx}
-                      onCategoryClick={handleCategorySelect}
-                      onTagClick={handleTagSelect}
-                    />
-                  ))
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4 items-stretch">
+                    {projects.map((project, i) => (
+                      <ProjectCardSubgrid
+                        key={project.slug}
+                        project={project}
+                        index={i}
+                        onCategoryClick={handleCategorySelect}
+                        onTagClick={handleTagSelect}
+                      />
+                    ))}
+                  </div>
                 )}
               </motion.div>
             </AnimatePresence>

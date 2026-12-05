@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Instagram,
@@ -13,14 +14,15 @@ const socials = [
 ];
 
 const services = [
-  "Website Development",
-  "SEO & AEO",
-  "AI-Powered Tools & Applications",
-  "Lead Generation & Conversion",
-  "Social Media Marketing",
-  "Content Creation & Strategy",
-  "Brand Identity & Design",
-  "Performance Marketing",
+  { label: "Website Development", id: "web-dev" },
+  { label: "SEO, AEO & GEO", id: "seo-aeo" },
+  { label: "AI Automation", id: "ai-automation" },
+  { label: "Mobile App Development", id: "mobile-app-development" },
+  { label: "Lead Generation & Conversion", id: "lead-gen" },
+  { label: "Social Media Marketing", id: "social-media" },
+  { label: "Content Creation & Strategy", id: "content-strategy" },
+  { label: "Brand Identity & Design", id: "brand-identity" },
+  { label: "Performance Marketing", id: "performance-marketing" },
 ];
 
 const fadeUp = {
@@ -49,10 +51,10 @@ const CTAFooter = () => (
       </motion.h2>
 
       {/* GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 pb-14 border-b border-white/10">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12 pb-14 border-b border-white/10">
 
         {/* BRAND */}
-        <motion.div variants={fadeUp} initial="hidden" whileInView="show" custom={1}>
+        <motion.div variants={fadeUp} initial="hidden" whileInView="show" custom={1} className="col-span-2 lg:col-span-1">
           <img
             src="/logos/kola-logo.png"
             alt="Kola Communications"
@@ -84,9 +86,9 @@ const CTAFooter = () => (
           <p className="text-[11px] uppercase tracking-widest text-white/35 mb-4">Services</p>
           <div className="flex flex-col gap-2.5">
             {services.map((s) => (
-              <a key={s} href="/services" className="text-[13px] text-white/55 hover:text-white transition">
-                {s}
-              </a>
+              <Link key={s.id} to={`/services#${s.id}`} className="text-[13px] text-white/55 hover:text-white transition">
+                {s.label}
+              </Link>
             ))}
           </div>
         </motion.div>
@@ -109,7 +111,7 @@ const CTAFooter = () => (
         </motion.div>
 
         {/* CONTACT */}
-        <motion.div variants={fadeUp} initial="hidden" whileInView="show" custom={4}>
+        <motion.div variants={fadeUp} initial="hidden" whileInView="show" custom={4} className="col-span-2 lg:col-span-1">
           <p className="text-[11px] uppercase tracking-widest text-white/35 mb-4">Contact</p>
 
           <div className="flex flex-col gap-4 text-[13px] text-white/65">
